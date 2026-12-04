@@ -2,6 +2,13 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/). From 1.0.0, documented commands, options, exit codes, and output shapes only break in a new major version.
 
+## [Unreleased]
+
+### Fixed
+
+- Ensure `tests/test_cli.py::run_cli` prepends `src/` to `PYTHONPATH` for child `python -m data_transform.cli` subprocesses so `pytest` passes cleanly without requiring an editable install or manual `PYTHONPATH=src`.
+- Avoid variable type reuse in `unique_rows()` (`src/data_transform/shape.py`) so `mypy` passes with zero errors.
+
 ## [1.0.0] - 2026-10-16
 
 ### Added

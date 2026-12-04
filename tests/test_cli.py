@@ -10,6 +10,14 @@ FIXTURE = Path(__file__).parent / "fixtures"
 
 def run_cli(args: list[str], stdin_text: str | None = None):
     env = os.environ.copy()
+    src_path = str(ROOT / "src")
+    existing_pythonpath = env.get("PYTHONPATH")
+    if existing_pythonpath:
+        entries = existing_pythonpath.split(os.pathsep)
+        if src_path not in entries:
+            env["PYTHONPATH"] = os.pathsep.join([src_path, existing_pythonpath])
+    else:
+        env["PYTHONPATH"] = src_path
     # Prefer installed console script; fall back to python -m
     cmd = [sys.executable, "-m", "data_transform.cli", *args]
     # Also try data-transform if on PATH after editable install
@@ -480,3 +488,10 @@ def test_unflatten_nested_custom_sep_and_round_trip(tmp_path):
     assert code == 1
     assert "error:" in stderr
     assert "separator" in stderr
+
+
+def test_run_cli_succeeds_without_ambient_pythonpath(monkeypatch):
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    code, stdout, stderr = run_cli(["--version"])
+    assert code == 0, stderr
+    assert "data-transform" in stdout
