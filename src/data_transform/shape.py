@@ -338,27 +338,27 @@ def unique_rows(data: Any, key: str | None = None) -> list[Any]:
     if key is None:
         for item in rows:
             try:
-                marker = json.dumps(item, sort_keys=True, default=str)
+                row_marker = json.dumps(item, sort_keys=True, default=str)
             except (TypeError, ValueError):
-                marker = repr(item)
-            if marker in seen:
+                row_marker = repr(item)
+            if row_marker in seen:
                 continue
-            seen.add(marker)
+            seen.add(row_marker)
             out.append(item)
         return out
 
     for item in rows:
         if isinstance(item, Mapping) and key in item:
-            marker: Any = (
+            key_marker: tuple[Any, ...] = (
                 "k",
                 json.dumps(item[key], sort_keys=True, default=str),
             )
         else:
             # Non-object or missing key: keep each occurrence (unique by position).
-            marker = ("i", id(item), len(out))
-        if marker in seen:
+            key_marker = ("i", id(item), len(out))
+        if key_marker in seen:
             continue
-        seen.add(marker)
+        seen.add(key_marker)
         out.append(item)
     return out
 
